@@ -1,0 +1,93 @@
+---
+name: shadcn-data-table
+description: "Production engineering guide, patterns, and best practices for shadcn data table in shadcn/ui, Tailwind CSS & Design Tokens."
+license: MIT
+metadata:
+  author: shadcn-design-wg
+  version: "2.4.0"
+  category: "Design Systems & UI Tokens"
+---
+
+# Shadcn Data Table (shadcn/ui, Tailwind CSS & Design Tokens)
+
+Production engineering guide, patterns, and best practices for shadcn data table in shadcn/ui, Tailwind CSS & Design Tokens.
+
+## Quickstart — Resolve Project Configuration
+
+Project-specific rules, version-matched imports, and schema bindings for `shadcn-data-table` are generated dynamically for the current workspace (CSS custom property tokens, OKLCH theme definitions, Tailwind v4/v3 config mode, and `components.json` bindings). Run the configuration resolver to inspect the active project matrix:
+
+```bash
+# Standard workspace install (`npx skills add`):
+node .agents/skills/shadcn-data-table/scripts/audit-tokens.mjs --json
+
+# Prompt / temporary session (`npx skills use` supporting files directory):
+node "<supporting-files-dir>/scripts/audit-tokens.mjs" --json
+```
+
+| Skill Location | Command |
+|---|---|
+| Workspace (`.agents/skills`) | `node .agents/skills/shadcn-data-table/scripts/audit-tokens.mjs --json` |
+| Temporary (`npx skills use` supporting files dir) | `node "<supporting-files-dir>/scripts/audit-tokens.mjs" --json` |
+| Cursor (`.cursor/skills`) | `node .cursor/skills/shadcn-data-table/scripts/audit-tokens.mjs --json` |
+| Claude Code (`.claude/skills`) | `node .claude/skills/shadcn-data-table/scripts/audit-tokens.mjs --json` |
+
+| Flag | Output |
+|---|---|
+| `--json` | Emit workspace configuration, `versionMatchedImports`, `schemaBindings`, and `frameworkRules` as JSON |
+| `--strict` | Include strict boundary and compiler-flag compliance findings |
+| `--schema` | Print resolved config file paths, path aliases, and dependency versions only |
+
+## Activation Triggers
+
+Apply this skill when working on tasks involving:
+
+- `Designing`
+- `Implementing`
+- `Debugging`
+- `Optimizing shadcn data table workflows in shadcn/ui`
+- `Tailwind CSS & Design Tokens`
+
+## Architecture & Design Rules
+
+### 1. Version-Matched Imports & Boundary Contracts
+- Align public imports, async APIs, and router primitives with the `versionMatchedImports` map returned by `scripts/verify-workspace.mjs`.
+- Enforce `strict` and `noUncheckedIndexedAccess` compiler invariants reported under `detectedStack.typescript`.
+- Validate all external inputs at module boundaries using the project's resolved validation schema library.
+- Keep domain logic pure and isolate side effects behind narrow adapter interfaces.
+
+### 2. Predictable State & Error Handling
+- Return structured result objects or typed error classes rather than throwing raw strings.
+- Propagate cancellation signals (`AbortSignal`) through async pipelines and I/O calls.
+- Log structured context at failure boundaries without leaking secrets or tokens.
+- Keep retry policies bounded with exponential backoff and jitter.
+
+### 3. Performance & Resource Discipline
+- Measure hot paths before optimizing; avoid premature micro-abstractions.
+- Stream large payloads instead of buffering entire responses in memory.
+- Reuse connection pools, compiled regexes, and schema validators across requests.
+- Enforce explicit timeouts on every network, database, and subprocess call.
+
+## Resolved Configuration Contract
+
+Running `scripts/verify-workspace.mjs --json` returns the exact bindings needed to implement changes without guessing framework majors or directory conventions:
+
+| Field | Contents |
+|---|---|
+| `detectedStack` | Installed package versions, runtime, package manager, router layout, and `tsconfig` flags |
+| `versionMatchedImports` | Version-appropriate import specifiers and API conventions for the workspace |
+| `schemaBindings` | Discovered config paths, TypeScript path aliases, ORM schema paths, and env manifests |
+| `frameworkRules` | Priority-ranked engineering constraints tailored to `shadcn-data-table` and the detected stack |
+
+## Verification Checklist
+
+- [ ] Project configuration resolved via `scripts/verify-workspace.mjs --json`
+- [ ] Imports and framework APIs match `versionMatchedImports` for installed package majors
+- [ ] All boundary inputs validated with explicit error messages
+- [ ] Async operations support timeouts and clean cancellation
+- [ ] Tests pass locally with zero skipped assertions
+
+## Reference Notes
+
+- Primary analyzer: `tsconfig-paths-matrix` (`analyzeWorkspaceConfig`)
+- Vertical: `Design Systems & UI Tokens`
+- Maintainer: `shadcn-design-wg`
