@@ -1,0 +1,13 @@
+---
+name: phone-setup
+description: Use when the user has no phone connected to Lusor yet, wants to pair their own iPhone or Android phone, or hits an offline, paused, busy, or disconnected phone while using Lusor MCP tools.
+---
+
+# Phone setup and connection checks
+
+1. **Diagnose first with `lusor_check_connection` (read-only).** Call `lusor_check_connection` (optionally with `phone_id` or `platform`) whenever a phone appears offline, paused, busy, or disconnected, or before deciding whether pairing is needed. It reads only workspace device state and never mints pairing links or starts tasks.
+2. **Never re-pair an existing offline or paused phone.** If `lusor_check_connection` shows a phone is already paired for that platform (offline, paused, busy, setting up, or route unavailable), do not send the user back through `lusor_connect_phone`. Keep API-verified findings from Lusor separate from manual on-phone checks the user needs to verify on the device.
+3. **Match iPhone troubleshooting to the user's connection mode.** iPhone supports wireless iOS 27 over Wi-Fi (no Mac or USB cable needed) as well as Mac or USB bridge connections. Do not prescribe Mac setup unconditionally when diagnosing or setting up an iPhone. Confirm whether the user is connecting wirelessly on iOS 27 over Wi-Fi or through a Mac, then give only the matching on-phone checks.
+4. **Use `lusor_connect_phone` only for first-time pairing, and split iPhone wireless vs. Mac setup.** Call `lusor_connect_phone({ platform: "iphone" })` or `lusor_connect_phone({ platform: "android" })` only when no phone is paired yet for that platform, or when the user asks to pair another phone. Ask the platform first if unknown. For Android or a Mac-connected iPhone, present the exact `steps` and `link` that `lusor_connect_phone` returns. For an iPhone pairing wirelessly on iOS 27 over Wi-Fi with no Mac, do not push the Mac installer steps from `lusor_connect_phone`. Instead, direct the user to install and sign in with the Lusor iPhone app (`https://docs.lusor.ai/help/install-the-iphone-app`), then use `lusor_connect_phone({ platform: "iphone", wait_seconds: 50 })` or read-only `lusor_check_connection({ platform: "iphone" })` to confirm when the phone appears online.
+5. **Wait for first-time pairing to finish.** Once the user begins first-time pairing on their device, call `lusor_connect_phone` again with `wait_seconds: 50` until `status` is `"connected"` and the new `phone` appears.
+6. **Confirm readiness.** Once `lusor_check_connection` or `lusor_connect_phone` shows the phone ready, report the phone's name and `phone_id`, and offer to verify with a read-only `lusor_screenshot` or `lusor_screen_state` check or start their first task.
